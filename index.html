@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>SDGs不塑永續-淨灘</title>
+<style>
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+}
+
+/* 背景：天空 + 沙灘 */
+#gameArea {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background: linear-gradient(#87CEEB 55%, #F4E2B6 55%);
+    overflow: hidden;
+}
+
+/* 標題 */
+#title {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* 分數 */
+#scoreBoard {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* ===== 雲（升級版）===== */
+.cloud {
+    position: absolute;
+    width: 120px;
+    height: 60px;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.9;
+    filter: drop-shadow(0 5px 5px rgba(0,0,0,0.1));
+}
+
+.cloud::before,
+.cloud::after {
+    content: "";
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+}
+
+.cloud::before {
+    width: 60px;
+    height: 60px;
+    top: -20px;
+    left: 15px;
+}
+
+.cloud::after {
+    width: 80px;
+    height: 80px;
+    top: -30px;
+    right: 10px;
+}
+
+/* 不同雲（速度不同） */
+.cloud1 {
+    top: 60px;
+    animation: moveCloud 25s linear infinite, floatCloud 4s ease-in-out infinite;
+}
+
+.cloud2 {
+    top: 120px;
+    transform: scale(0.8);
+    opacity: 0.8;
+    animation: moveCloud 35s linear infinite, floatCloud 5s ease-in-out infinite;
+}
+
+.cloud3 {
+    top: 30px;
+    transform: scale(0.6);
+    opacity: 0.7;
+    animation: moveCloud 45s linear infinite, floatCloud 6s ease-in-out infinite;
+}
+
+/* 雲移動 */
+@keyframes moveCloud {
+    from { right: -200px; }
+    to { right: 110%; }
+}
+
+/* 上下浮動 */
+@keyframes floatCloud {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+}
+
+/* 垃圾 */
+.trash {
+    position: absolute;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* 任務完成 */
+#message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 40px;
+    font-weight: bold;
+    display: none;
+    color: green;
+}
+</style>
+</head>
+<body>
+
+<div id="gameArea">
+    <div id="title">SDGs不塑永續-淨灘</div>
+    <div id="scoreBoard">分數：0</div>
+    <div id="message">任務成功！</div>
+
+    <!-- 多朵雲 -->
+    <div class="cloud cloud1"></div>
+    <div class="cloud cloud2"></div>
+    <div class="cloud cloud3"></div>
+</div>
+
+<script>
+const gameArea = document.getElementById("gameArea");
+const scoreBoard = document.getElementById("scoreBoard");
+const message = document.getElementById("message");
+
+let score = 0;
+let trashCount = 50;
+
+const trashTypes = [
+    { icon: "🧴", size: 40, score: 5 },
+    { icon: "📄", size: 30, score: 3 },
+    { icon: "🍱", size: 50, score: 6 },
+    { icon: "🛍️", size: 45, score: 4 },
+    { icon: "⬜", size: 55, score: 7 },
+    { icon: "🥤", size: 35, score: 4 },
+    { icon: "🪵", size: 60, score: 8 }
+];
+
+function createTrash() {
+    for (let i = 0; i < trashCount; i++) {
+        const trash = document.createElement("div");
+        const type = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+
+        trash.className = "trash";
+        trash.textContent = type.icon;
+        trash.style.fontSize = type.size + "px";
+
+        const x = Math.random() * (window.innerWidth - 50);
+        const y = (window.innerHeight / 2) + Math.random() * (window.innerHeight / 2 - 50);
+
+        trash.style.left = x + "px";
+        trash.style.top = y + "px";
+
+        const rotate = Math.random() * 360;
+        trash.style.transform = `rotate(${rotate}deg)`;
+
+        trash.addEventListener("click", () => {
+            score += type.score;
+            scoreBoard.textContent = "分數：" + score;
+            trash.remove();
+            trashCount--;
+
+            if (trashCount === 0) {
+                message.style.display = "block";
+            }
+        });
+
+        gameArea.appendChild(trash);
+    }
+}
+
+createTrash();
+</script>
+
+</body>
+</html>
